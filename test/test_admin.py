@@ -17,6 +17,7 @@ def test_admin_page_is_served() -> None:
     assert "Komende dagwoorden" in page.text
     assert "Roteer verificatie" in page.text
     assert "Resultaten uit het verleden" in page.text
+    assert '<th scope="col">Woord</th>' in page.text
     assert "Gem. boven par" in page.text
     assert client.get("/static/admin.css").status_code == 200
     script = client.get("/static/admin.js")
@@ -72,6 +73,7 @@ def test_admin_can_list_past_performance(monkeypatch, tmp_path) -> None:
         performance_path=tmp_path / "performance.sqlite3",
     )
     state = game.get_state("player", played_day)
+    played_word = state.start_word
     for move in [*ladder_moves(state.start_word), "bbbb"]:
         game.submit_word("player", move, played_day)
     monkeypatch.setattr(main, "game", game)
@@ -86,6 +88,7 @@ def test_admin_can_list_past_performance(monkeypatch, tmp_path) -> None:
     assert response.json() == [
         {
             "date": "2026-07-19",
+            "word": played_word,
             "players": 1,
             "solved": 1,
             "average_steps": 4.0,

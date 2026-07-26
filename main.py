@@ -100,6 +100,7 @@ class RotateVerificationResponse(BaseModel):
 
 class DailyPerformanceResponse(BaseModel):
     date: date
+    word: str
     players: int
     solved: int
     average_steps: float | None
@@ -171,7 +172,17 @@ def list_daily_words(
 def list_performance(x_admin_token: str | None = Header(None)):
     """List aggregated results for all recorded days before today."""
     require_admin_token(x_admin_token)
-    return game.performance_results()
+    return [
+        DailyPerformanceResponse(
+            date=result.date,
+            word=game.daily_start_word(result.date).upper(),
+            players=result.players,
+            solved=result.solved,
+            average_steps=result.average_steps,
+            average_above_par=result.average_above_par,
+        )
+        for result in game.performance_results()
+    ]
 
 
 @app.post(

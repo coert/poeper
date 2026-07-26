@@ -131,8 +131,15 @@ main {
 }
 
 .performance-table th:first-child,
-.performance-table td:first-child {
+.performance-table td:first-child,
+.performance-table th:nth-child(2),
+.performance-table td:nth-child(2) {
   text-align: left;
+}
+
+.performance-word {
+  font-weight: 800;
+  letter-spacing: .08em;
 }
 
 .performance-table thead th {

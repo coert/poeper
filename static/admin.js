@@ -207,6 +207,9 @@ function renderPerformancePage() {
     dateCell.scope = "row";
     dateCell.innerHTML = `<strong>${formattedDate.weekday}</strong><span>${formattedDate.date}</span>`;
 
+    const word = document.createElement("td");
+    word.className = "performance-word";
+    word.textContent = item.word;
     const players = document.createElement("td");
     players.textContent = item.players.toLocaleString("nl-NL");
     const solved = document.createElement("td");
@@ -219,7 +222,7 @@ function renderPerformancePage() {
       { abovePar: true },
     );
 
-    row.append(dateCell, players, solved, averageSteps, averageAbovePar);
+    row.append(dateCell, word, players, solved, averageSteps, averageAbovePar);
     elements.performanceBody.append(row);
   });
 }
