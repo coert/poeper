@@ -3,19 +3,18 @@ import pytest
 import production
 
 
-def test_production_server_uses_uvicorn_with_one_worker(monkeypatch) -> None:
-    uvicorn_arguments = {}
+def test_production_server_uses_uvicorn_with_one_worker(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    uvicorn_arguments: dict[str, object] = {}
     monkeypatch.setenv("POEPER_ADMIN_TOKEN", "production-secret")
     monkeypatch.setenv("POEPER_PORT", "9000")
     monkeypatch.setenv("POEPER_ROOT_PATH", "/poeper")
-    monkeypatch.setattr(
-        production.uvicorn,
-        "run",
-        lambda application, **options: uvicorn_arguments.update(
-            application=application,
-            **options,
-        ),
-    )
+
+    def fake_run(application: str, **options: object) -> None:
+        uvicorn_arguments.update(application=application, **options)
+
+    monkeypatch.setattr(production.uvicorn, "run", fake_run)
 
     production.run()
 
@@ -28,7 +27,9 @@ def test_production_server_uses_uvicorn_with_one_worker(monkeypatch) -> None:
     assert uvicorn_arguments["proxy_headers"] is True
 
 
-def test_production_server_requires_an_admin_token(monkeypatch) -> None:
+def test_production_server_requires_an_admin_token(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     monkeypatch.delenv("POEPER_ADMIN_TOKEN", raising=False)
 
     with pytest.raises(RuntimeError, match="POEPER_ADMIN_TOKEN"):

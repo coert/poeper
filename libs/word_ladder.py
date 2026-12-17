@@ -149,8 +149,11 @@ def shortest_word_ladder(
                 previous_words[next_word] = word
                 if next_word == target:
                     ladder = [target]
-                    while previous_words[ladder[-1]] is not None:
-                        ladder.append(previous_words[ladder[-1]])
+                    while True:
+                        previous = previous_words[ladder[-1]]
+                        if previous is None:
+                            break
+                        ladder.append(previous)
                     return list(reversed(ladder))
                 queue.append(next_word)
 

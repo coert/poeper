@@ -544,10 +544,15 @@ class DailyWordGame:
         if not isinstance(stored_schedule, dict):
             return {}, {}, set(), {}, {}
 
+        scheduled_source: object
+        played_source: object
+        overridden_source: object
+        assessments_source: object
+        warnings_source: object
         if "scheduled" not in stored_schedule and "played" not in stored_schedule:
             scheduled_source = stored_schedule
             played_source: object = {}
-            overridden_source: object = list(stored_schedule)
+            overridden_source = list(stored_schedule)
             assessments_source: object = {}
             warnings_source: object = {}
             stored_assessment_version: object = None
@@ -562,13 +567,13 @@ class DailyWordGame:
             stored_selection_version = stored_schedule.get("selection_version")
 
         if stored_selection_version != SELECTION_VERSION:
-            scheduled_source = {}
-            overridden_source = []
+            scheduled_source: object = {}
+            overridden_source: object = []
             self._schedule_dirty = True
 
         if stored_assessment_version != ASSESSMENT_VERSION:
-            assessments_source = {}
-            warnings_source = {}
+            assessments_source: object = {}
+            warnings_source: object = {}
 
         scheduled_words = self._valid_word_mapping(scheduled_source)
         played_words = self._valid_word_mapping(

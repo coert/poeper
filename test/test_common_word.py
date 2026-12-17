@@ -1,19 +1,33 @@
 import io
 import json
+from types import TracebackType
+from typing import override
 from urllib.error import URLError
+from urllib.request import Request
+
+import pytest
 
 from libs import common_word
 
 
 class FakeResponse(io.BytesIO):
-    def __enter__(self):
+    @override
+    def __enter__(self) -> FakeResponse:
         return self
 
-    def __exit__(self, *args):
+    @override
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> None:
         self.close()
 
 
-def test_assess_common_dutch_word_returns_structured_verdict(monkeypatch) -> None:
+def test_assess_common_dutch_word_returns_structured_verdict(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     requests = []
     completion = {
         "choices": [
@@ -31,7 +45,8 @@ def test_assess_common_dutch_word_returns_structured_verdict(monkeypatch) -> Non
         ]
     }
 
-    def respond(request, timeout):
+    def respond(request: Request, timeout: float) -> FakeResponse:
+        assert isinstance(request.data, bytes)
         requests.append(json.loads(request.data))
         return FakeResponse(json.dumps(completion).encode())
 
@@ -50,7 +65,7 @@ def test_assess_common_dutch_word_returns_structured_verdict(monkeypatch) -> Non
     assert "LARS, NINA" in system_prompt
 
 
-def test_name_is_never_accepted_as_common(monkeypatch) -> None:
+def test_name_is_never_accepted_as_common(monkeypatch: pytest.MonkeyPatch) -> None:
     completion = {
         "choices": [
             {
@@ -66,11 +81,10 @@ def test_name_is_never_accepted_as_common(monkeypatch) -> None:
             }
         ]
     }
-    monkeypatch.setattr(
-        common_word,
-        "urlopen",
-        lambda request, timeout: FakeResponse(json.dumps(completion).encode()),
-    )
+    def respond(request: Request, timeout: float) -> FakeResponse:
+        return FakeResponse(json.dumps(completion).encode())
+
+    monkeypatch.setattr(common_word, "urlopen", respond)
 
     assessment = common_word.assess_common_dutch_word("tijn")
 
@@ -79,10 +93,10 @@ def test_name_is_never_accepted_as_common(monkeypatch) -> None:
 
 
 def test_assess_common_dutch_word_warns_and_allows_on_connection_error(
-    monkeypatch,
-    caplog,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
-    def fail(request, timeout):
+    def fail(request: Request, timeout: float) -> None:
         raise URLError("offline")
 
     monkeypatch.setattr(common_word, "urlopen", fail)
@@ -94,7 +108,9 @@ def test_assess_common_dutch_word_warns_and_allows_on_connection_error(
     assert "zonder controle ingepland" in caplog.text
 
 
-def test_assess_retries_on_transient_errors_then_succeeds(monkeypatch) -> None:
+def test_assess_retries_on_transient_errors_then_succeeds(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     attempts = {"count": 0}
     completion = {
         "choices": [
@@ -112,7 +128,7 @@ def test_assess_retries_on_transient_errors_then_succeeds(monkeypatch) -> None:
         ]
     }
 
-    def flaky(request, timeout):
+    def flaky(request: Request, timeout: float) -> FakeResponse:
         attempts["count"] += 1
         if attempts["count"] < 3:
             raise URLError("temporary")
@@ -127,10 +143,10 @@ def test_assess_retries_on_transient_errors_then_succeeds(monkeypatch) -> None:
     assert attempts["count"] == 3
 
 
-def test_assess_warns_after_retry_exhaustion(monkeypatch) -> None:
+def test_assess_warns_after_retry_exhaustion(monkeypatch: pytest.MonkeyPatch) -> None:
     attempts = {"count": 0}
 
-    def always_fails(request, timeout):
+    def always_fails(request: Request, timeout: float) -> None:
         attempts["count"] += 1
         raise URLError("offline")
 

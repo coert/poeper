@@ -1,0 +1,3 @@
+# Pyrefly type-checking configuration.
+# https://pyrefly.org/en/docs/configuration/
+preset = "strict"

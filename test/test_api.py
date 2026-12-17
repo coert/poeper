@@ -2,6 +2,7 @@ from datetime import date, datetime, timezone
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
+import pytest
 from fastapi.testclient import TestClient
 
 import main
@@ -82,7 +83,7 @@ def test_invalid_client_time_zone_is_rejected() -> None:
     assert response.json()["detail"] == "De tijdzone van je browser wordt niet herkend."
 
 
-def test_game_response_is_not_cached(monkeypatch) -> None:
+def test_game_response_is_not_cached(monkeypatch: pytest.MonkeyPatch) -> None:
     game = DailyWordGame(TEST_WORDS, "bbbb", today=lambda: date(2026, 7, 19))
     monkeypatch.setattr(main, "game", game)
 
@@ -91,7 +92,9 @@ def test_game_response_is_not_cached(monkeypatch) -> None:
     assert response.headers["cache-control"] == "no-store"
 
 
-def test_game_api_tracks_a_user_until_completion(monkeypatch) -> None:
+def test_game_api_tracks_a_user_until_completion(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     game = DailyWordGame(TEST_WORDS, "bbbb", today=lambda: date(2026, 7, 19))
     monkeypatch.setattr(main, "game", game)
     client = TestClient(main.app)
@@ -126,7 +129,9 @@ def test_game_api_tracks_a_user_until_completion(monkeypatch) -> None:
     assert completed_response.status_code == 409
 
 
-def test_game_api_replaces_an_invalid_user_cookie(monkeypatch) -> None:
+def test_game_api_replaces_an_invalid_user_cookie(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     game = DailyWordGame(TEST_WORDS, "bbbb", today=lambda: date(2026, 7, 19))
     monkeypatch.setattr(main, "game", game)
     client = TestClient(main.app)
@@ -139,7 +144,9 @@ def test_game_api_replaces_an_invalid_user_cookie(monkeypatch) -> None:
     assert replacement_user_id.version == 4
 
 
-def test_game_api_cookie_restores_user_state(monkeypatch) -> None:
+def test_game_api_cookie_restores_user_state(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     game = DailyWordGame(TEST_WORDS, "bbbb", today=lambda: date(2026, 7, 19))
     monkeypatch.setattr(main, "game", game)
     client = TestClient(main.app)
@@ -153,7 +160,9 @@ def test_game_api_cookie_restores_user_state(monkeypatch) -> None:
     assert returned_state["current_word"] == first_move.upper()
 
 
-def test_development_cheat_completes_the_shortest_route(monkeypatch) -> None:
+def test_development_cheat_completes_the_shortest_route(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     monkeypatch.setenv("POEPER_ENV", "development")
     game = DailyWordGame(TEST_WORDS, "bbbb", today=lambda: date(2026, 7, 19))
     monkeypatch.setattr(main, "game", game)
@@ -166,7 +175,9 @@ def test_development_cheat_completes_the_shortest_route(monkeypatch) -> None:
     assert completed_state["current_word"] == "BBBB"
 
 
-def test_development_cheat_is_unavailable_in_production(monkeypatch) -> None:
+def test_development_cheat_is_unavailable_in_production(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     monkeypatch.setenv("POEPER_ENV", "production")
     client = TestClient(main.app)
 

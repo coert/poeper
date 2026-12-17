@@ -120,7 +120,7 @@ def test_user_state_can_follow_an_explicit_client_date() -> None:
 
 
 def test_future_daily_word_is_randomly_rotated_and_persisted(
-    monkeypatch, tmp_path
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     schedule_path = tmp_path / "daily-words.json"
     today = date(2026, 7, 19)
@@ -169,7 +169,9 @@ def test_future_daily_word_is_randomly_rotated_and_persisted(
     assert restored_game.daily_start_word(future_day).upper() == rotated.word
 
 
-def test_future_word_can_be_blacklisted_persisted_and_removed_from_play(tmp_path) -> None:
+def test_future_word_can_be_blacklisted_persisted_and_removed_from_play(
+    tmp_path: Path,
+) -> None:
     schedule_path = tmp_path / "daily-words.json"
     today = date(2026, 7, 19)
     future_day = date(2026, 7, 20)
@@ -202,7 +204,7 @@ def test_future_word_can_be_blacklisted_persisted_and_removed_from_play(tmp_path
     assert restored_game.daily_start_word(future_day).upper() == replacement.word
 
 
-def test_upcoming_and_played_words_never_repeat(tmp_path) -> None:
+def test_upcoming_and_played_words_never_repeat(tmp_path: Path) -> None:
     current_day = date(2026, 7, 19)
     game = DailyWordGame(
         TEST_WORDS,
@@ -261,7 +263,7 @@ def test_curated_eight_step_schedule_contains_harder_games() -> None:
 
 
 def test_selection_version_regenerates_future_words_but_preserves_history(
-    tmp_path,
+    tmp_path: Path,
 ) -> None:
     schedule_path = tmp_path / "daily-words.json"
     today = date(2026, 7, 19)
@@ -467,7 +469,7 @@ def test_word_verification_runs_in_a_daemon_thread() -> None:
     assert game.upcoming_words(1)[0].common is True
 
 
-def test_old_assessment_cache_is_invalidated(tmp_path) -> None:
+def test_old_assessment_cache_is_invalidated(tmp_path: Path) -> None:
     schedule_path = tmp_path / "daily-words.json"
     today = date(2026, 7, 19)
     game = DailyWordGame(

@@ -1,4 +1,5 @@
 from datetime import date
+from pathlib import Path
 import sqlite3
 
 from libs.game import DailyWordGame
@@ -21,7 +22,9 @@ def solve_game(
         game.submit_word(user_id, word, day)
 
 
-def test_performance_aggregates_unique_players_and_solver_results(tmp_path) -> None:
+def test_performance_aggregates_unique_players_and_solver_results(
+    tmp_path: Path,
+) -> None:
     current_day = date(2026, 7, 21)
     game = DailyWordGame(
         TEST_WORDS,
@@ -59,7 +62,7 @@ def test_performance_aggregates_unique_players_and_solver_results(tmp_path) -> N
     assert results[1].average_above_par == 1
 
 
-def test_performance_excludes_today_and_future_dates(tmp_path) -> None:
+def test_performance_excludes_today_and_future_dates(tmp_path: Path) -> None:
     current_day = date(2026, 7, 20)
     game = DailyWordGame(
         TEST_WORDS,
@@ -82,7 +85,7 @@ def test_performance_excludes_today_and_future_dates(tmp_path) -> None:
 
 
 def test_completed_performance_survives_reopening_and_cannot_be_downgraded(
-    tmp_path,
+    tmp_path: Path,
 ) -> None:
     path = tmp_path / "performance.sqlite3"
     played_day = date(2026, 7, 19)

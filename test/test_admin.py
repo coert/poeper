@@ -1,5 +1,7 @@
 from datetime import date
+from pathlib import Path
 
+import pytest
 from fastapi.testclient import TestClient
 
 import main
@@ -50,7 +52,9 @@ def test_admin_page_is_served() -> None:
     assert 'adminApiUrl("/daily-words?days=30")' in script.text
 
 
-def test_admin_api_requires_the_configured_token(monkeypatch) -> None:
+def test_admin_api_requires_the_configured_token(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     monkeypatch.setattr(main, "ADMIN_TOKEN", "test-secret")
     client = TestClient(main.app)
 
@@ -63,7 +67,9 @@ def test_admin_api_requires_the_configured_token(monkeypatch) -> None:
     assert performance_response.status_code == 401
 
 
-def test_admin_can_list_past_performance(monkeypatch, tmp_path) -> None:
+def test_admin_can_list_past_performance(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
     today = date(2026, 7, 20)
     played_day = date(2026, 7, 19)
     game = DailyWordGame(
@@ -97,7 +103,9 @@ def test_admin_can_list_past_performance(monkeypatch, tmp_path) -> None:
     ]
 
 
-def test_admin_can_list_and_rotate_future_words(monkeypatch) -> None:
+def test_admin_can_list_and_rotate_future_words(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     today = date(2026, 7, 19)
     game = DailyWordGame(TEST_WORDS, "bbbb", today=lambda: today)
     monkeypatch.setattr(main, "game", game)
@@ -125,7 +133,7 @@ def test_admin_can_list_and_rotate_future_words(monkeypatch) -> None:
     assert rotated["overridden"] is True
 
 
-def test_admin_cannot_rotate_today(monkeypatch) -> None:
+def test_admin_cannot_rotate_today(monkeypatch: pytest.MonkeyPatch) -> None:
     today = date(2026, 7, 19)
     monkeypatch.setattr(
         main,
@@ -143,7 +151,9 @@ def test_admin_cannot_rotate_today(monkeypatch) -> None:
     assert response.status_code == 400
 
 
-def test_admin_can_blacklist_and_replace_a_future_word(monkeypatch, tmp_path) -> None:
+def test_admin_can_blacklist_and_replace_a_future_word(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
     today = date(2026, 7, 19)
     game = DailyWordGame(
         TEST_WORDS,
@@ -175,7 +185,9 @@ def test_admin_can_blacklist_and_replace_a_future_word(monkeypatch, tmp_path) ->
     assert rejected_entry.json()["detail"] == "Dit woord staat op de zwarte lijst."
 
 
-def test_admin_can_rotate_verification_in_bulk(monkeypatch) -> None:
+def test_admin_can_rotate_verification_in_bulk(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     today = date(2026, 7, 19)
     assessed_words: list[str] = []
 
@@ -217,7 +229,9 @@ def test_admin_can_rotate_verification_in_bulk(monkeypatch) -> None:
     assert before_words != after_words
 
 
-def test_admin_can_retry_one_failed_verification(monkeypatch) -> None:
+def test_admin_can_retry_one_failed_verification(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     today = date(2026, 7, 19)
     scheduled_day = date(2026, 7, 20)
     calls = 0

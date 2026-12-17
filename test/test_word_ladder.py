@@ -47,7 +47,10 @@ def test_choose_reachable_word_only_chooses_words_within_max_steps(
 def test_choose_reachable_word_defaults_to_five_steps(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr(word_ladder, "choice", lambda words: words[0])
+    def choose_first(words: list[str]) -> str:
+        return words[0]
+
+    monkeypatch.setattr(word_ladder, "choice", choose_first)
 
     assert choose_reachable_word(["huis", "muis", "muts", "puts"], "puts") == "huis"
 
