@@ -11,10 +11,50 @@ DEFAULT_VLLM_URL = os.environ.get(
     "POEPER_VLLM_URL",
     "http://spark-0240:8000/v1/chat/completions",
 )
-DEFAULT_VLLM_MODEL = os.environ.get(
-    "POEPER_VLLM_MODEL",
-    "google/gemma-4-E4B-it",
-)
+FALLBACK_VLLM_MODEL = "google/gemma-4-E4B-it"
+MODEL_DISCOVERY_TIMEOUT = 5.0
+_discovered_model: str | None = None
+
+
+def _models_url(chat_url: str) -> str:
+    """Return the OpenAI-compatible model list URL for a chat completions URL."""
+    if chat_url.endswith("/chat/completions"):
+        return chat_url[: -len("/chat/completions")] + "/models"
+    return chat_url.rstrip("/") + "/models"
+
+
+def _discover_model(chat_url: str) -> str | None:
+    """Return the first model the endpoint serves, caching a successful result."""
+    global _discovered_model
+    if _discovered_model is not None:
+        return _discovered_model
+    request = Request(_models_url(chat_url), method="GET")
+    try:
+        with urlopen(request, timeout=MODEL_DISCOVERY_TIMEOUT) as response:
+            payload = json.load(response)
+        model_id = payload["data"][0]["id"]
+    except (
+        OSError,
+        KeyError,
+        IndexError,
+        TypeError,
+        json.JSONDecodeError,
+    ):
+        return None
+    if not isinstance(model_id, str) or not model_id:
+        return None
+    _discovered_model = model_id
+    return model_id
+
+
+def _resolve_model(chat_url: str, model: str | None) -> str:
+    """Pick the model: explicit argument, env override, endpoint discovery, fallback."""
+    if model:
+        return model
+    configured = os.environ.get("POEPER_VLLM_MODEL")
+    if configured:
+        return configured
+    return _discover_model(chat_url) or FALLBACK_VLLM_MODEL
 
 
 def _load_retry_attempts() -> int:
@@ -43,13 +83,13 @@ def assess_common_dutch_word(
     word: str,
     *,
     url: str = DEFAULT_VLLM_URL,
-    model: str = DEFAULT_VLLM_MODEL,
+    model: str | None = None,
     timeout: float = 60,
     retry_attempts: int = DEFAULT_VLLM_RETRY_ATTEMPTS,
 ) -> CommonWordAssessment:
     """Ask a local LLM whether a word is common, returning unknown on failure."""
     request_payload = {
-        "model": model,
+        "model": _resolve_model(url, model),
         "messages": [
             {
                 "role": "system",

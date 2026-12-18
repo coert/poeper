@@ -83,7 +83,9 @@ button beside a warned word to retry that date without rechecking the full
 schedule.
 
 The model connection can be changed with `POEPER_VLLM_URL` and
-`POEPER_VLLM_MODEL`. Schedule generation is limited to 30 future days.
+`POEPER_VLLM_MODEL`. When `POEPER_VLLM_MODEL` is not set, the first model the
+endpoint serves (via its `/models` list) is used. Schedule generation is
+limited to 30 future days.
 
 ## Production
 
