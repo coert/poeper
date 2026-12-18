@@ -6,8 +6,19 @@ For difficult debugging, independent design review or after two failed approache
 run ~/.local/bin/hermes-route status to discover enabled reviewers.
 If enabled, automatically consult one reviewer once per task. Prefer codex for
 debugging and patch review, claude for design and tradeoffs. If only one is
-enabled use it. Use medium effort for a focused question and high for complex
-cross-module or concurrency problems. Announce the choice and reason.
+enabled use it. Before each consult, estimate the question's difficulty and pass
+the matching effort; the helper accepts low, medium, high, xhigh or max, never
+default to medium:
+- low -> trivial lookups, syntax/API checks, one-line answers.
+- medium -> focused single-file or single-concern questions, mechanical fixes,
+  reviewing one small patch.
+- high -> cross-module or cross-layer reasoning, concurrency/state/timing,
+  design tradeoffs, multi-file review, or a bug that survived one failed attempt.
+- xhigh -> deep multi-module interactions, subtle races/timing, complex refactors
+  with many call sites.
+- max -> the hardest: gnarly state/concurrency bugs after repeated failed
+  attempts, thorough architecture reviews.
+Announce "difficulty: <tier> -> effort: <level>" before running.
 Use the terminal with a quoted heredoc, substituting the chosen provider and effort.
 
     ~/.local/bin/hermes-route codex medium <<'QUESTION'
